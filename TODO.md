@@ -14,7 +14,7 @@ Next: 7
 ### FDF-6 · P3 · Terminal version output omits the maintainer footer
 
 - **Area:** Owned-tool CLI
-- **Where:** `build.rs`; `src/cli.rs`; https://github.com/joshuarli/usr/blob/728d4a2b/dotfiles/base/.agents/standards/design-cli.md#owned-tools
+- **Where:** `src/cli/version.rs`; `src/cli/help.rs`; https://github.com/joshuarli/usr/blob/728d4a2b/dotfiles/base/.agents/standards/design-cli.md#owned-tools
 - **Problem:** `fd --version` prints its version without the maintainer footer that the owned-tool contract asks for on a terminal.
 - **Recommendation:** On a terminal, end the version output with the maintainer footer once. Keep the redirected output as it is, because scripts read it. Test both on a PTY and redirected.
 - **Acceptance:** A PTY test and a redirected test cover the version output, and the next release prints it.
