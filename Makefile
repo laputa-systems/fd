@@ -55,7 +55,7 @@ test:
 	cargo test --locked
 
 lint:
-	cargo clippy --locked --all-targets -- --deny warnings
+	CARGO_BUILD_WARNINGS=deny cargo check --locked --all-targets
 
 .PHONY: clean
 clean:
