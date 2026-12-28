@@ -13,9 +13,13 @@ export ARCHIVE_NAME
 archive_path=package/$(ARCHIVE_NAME).tar.gz
 
 $(EXE): Cargo.toml src/**/*.rs
-	cargo build --profile $(PROFILE) --locked
+	$(CARGO) build --profile $(PROFILE) --locked
 
 .PHONY: completions
+
+# Builds use Forge when it is on PATH (the buildlib forge tool installs it),
+# and plain cargo otherwise.
+CARGO ?= $(if $(shell command -v forge 2>/dev/null),forge,cargo)
 completions: autocomplete/_fd autocomplete/_fdfind autocomplete/fdfind.bash autocomplete/fdfind.fish
 
 comp_dir=@mkdir -p autocomplete
@@ -52,10 +56,10 @@ install: $(EXE)
 .PHONY: test lint
 
 test:
-	cargo test --locked
+	$(CARGO) test --locked
 
 lint:
-	CARGO_BUILD_WARNINGS=deny cargo check --locked --all-targets
+	CARGO_BUILD_WARNINGS=deny $(CARGO) check --locked --all-targets
 
 .PHONY: clean
 clean:
