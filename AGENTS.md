@@ -6,9 +6,9 @@ Fork of sharkdp/fd. It finds files. This tree does not build for Windows. The CL
 
 - `cargo test --locked` runs the unit tests and `tests/tests.rs`.
 - `cargo build --locked --bin fd` builds the debug binary.
-- The release binary is `cargo build --locked --profile dist --bin fd` with the linker flags in `.github/workflows/release.yml`.
+- On macOS the release binary is `cargo build --locked --profile dist --bin fd`. On Linux, `make release` runs `tasks/build.xsh`: Buildlib links the static Crabc libc pinned in `tasks/crabc.lock.json`, and the tests run linked the same way. It needs `mold`.
 
-`rust-toolchain.toml` pins `nightly-2026-11-09`. The test and release workflows pass `toolchain: stable` to `dtolnay/rust-toolchain`, which overrides that file.
+`rust-toolchain.toml` pins `nightly-2026-11-09`. The test and macOS release jobs pass `toolchain: stable` to `dtolnay/rust-toolchain`, which overrides that file.
 
 ## Invariants
 
@@ -16,7 +16,7 @@ Fork of sharkdp/fd. It finds files. This tree does not build for Windows. The CL
 - Option spellings live in `src/cli/command.rs`. `fd -h` and `fd --help` both render that list. `doc/fd.1` is a second copy. Update it when a spelling changes.
 - The default thread count is `available_parallelism`, capped at 64 (`default_num_threads` in `src/cli/fd.rs`).
 - The build embeds `FD_GIT_SHA` from `git rev-parse --short=12 HEAD`, or from `FD_GIT_SHA_OVERRIDE` when that variable is non-empty hexadecimal. With neither a git checkout nor the override, the build fails.
-- Default Cargo features enable `use-jemalloc` on Linux. The musl release builds pass `--no-default-features` and use the system allocator until a jemalloc link passes the release `verify-static-elf` check. macOS does not link jemalloc. The cfg in `Cargo.toml` matches `src/main.rs`.
+- Default Cargo features enable `use-jemalloc` on Linux. The Linux release builds pass `--no-default-features` and use Crabc's allocator. macOS does not link jemalloc. The cfg in `Cargo.toml` matches `src/main.rs`.
 - Published tags from this fork are `release-<git sha>` pre-releases, not `v<Cargo.toml version>`.
 
 ## Map
