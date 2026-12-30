@@ -22,7 +22,7 @@ Fork of sharkdp/fd. It finds files. This tree does not build for Windows. The CL
 ## Map
 
 - Install and release: `README.md`, `.github/workflows/release.yml`, `doc/release-checklist.md`
-- Open findings: `TODO.md`
+- Open findings: `work/tickets/`
 - Search: `src/walk.rs`, `src/cli/fd.rs`
 - Tests: `tests/tests.rs`
 

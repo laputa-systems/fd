@@ -1,0 +1,18 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "laputa-systems/fd",
+    "id": "FDF-5"
+  },
+  "title": "Provide a reproducible local search performance workload",
+  "priority": "P3",
+  "state": "open",
+  "problem": "README.md links an external benchmark repository, but this tree has no executable benchmark harness or pinned local workload. Search throughput, startup, memory and performance attribution cannot be compared from this checkout. Where: README.md (§Benchmark); Makefile (no benchmark target); AGENTS.md (Performance workload: none locally).",
+  "recommendation": "Design a representative, correctness-checked search workload with pinned fixtures and paired comparison, then add a bounded local entrypoint.",
+  "scope": [
+    "README.md",
+    "Makefile",
+    "AGENTS.md"
+  ]
+}
