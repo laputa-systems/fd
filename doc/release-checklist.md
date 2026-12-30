@@ -6,11 +6,11 @@ How to publish binaries from this checkout. The workflow is `.github/workflows/r
 
 1. Run `cargo test --locked` on the commit you want to ship.
 2. Dispatch the `release` workflow on that commit. Pushing a `vX.Y.Z` tag does not start it.
-3. The workflow builds three targets with `cargo build --locked --profile dist --bin fd`, adding `--no-default-features` on the Linux targets so the static binaries stay on the system allocator:
+3. The workflow builds three targets with `cargo build --locked --profile dist --bin fd`, adding `--no-default-features` on the Linux targets so the static binaries use Crabc's allocator:
    - `aarch64-apple-darwin` on `macos-26`
    - `x86_64-unknown-linux-musl` on `ubuntu-latest`
    - `aarch64-unknown-linux-musl` on `ubuntu-24.04-arm`
-4. Linux builds set the linker to `musl-gcc` and pass `-C target-feature=+crt-static -C link-arg=-fuse-ld=mold -C link-arg=-static -C link-arg=-Wl,--no-dynamic-linker`.
+4. Linux builds run `make release`, which links the static Crabc libc pinned in `tasks/crabc.lock.json` and runs the tests linked the same way. To move the pin, replace both rows with a newer Crabc release's archives.
 5. The release job requires one x86_64 ELF and one aarch64 ELF. It fails if either has an `INTERP` program header or a `NEEDED` entry. Non-ELF files are skipped.
 6. It zips each binary and publishes a pre-release named `release-<github.sha>` on this repository, pointed at that commit.
 
