@@ -8,7 +8,7 @@ Fork of sharkdp/fd. It finds files. This tree does not build for Windows. The CL
 - `cargo build --locked --bin fd` builds the debug binary.
 - On macOS the release binary is `cargo build --locked --profile dist --bin fd`. On Linux, `make release` runs `tasks/build.xsh`: Buildlib links the static Crabc libc pinned in `tasks/crabc.lock.json`, and the tests run linked the same way. It needs `mold`.
 
-`rust-toolchain.toml` pins `nightly-2026-11-09`. The test and release workflows pass `toolchain: stable` to `dtolnay/rust-toolchain`, which overrides that file.
+`rust-toolchain.toml` pins `nightly-2026-11-09`. The test and macOS release jobs pass `toolchain: stable` to `dtolnay/rust-toolchain`, which overrides that file.
 
 ## Invariants
 
