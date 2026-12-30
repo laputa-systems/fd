@@ -12,7 +12,6 @@ concurrency:
 env:
   CARGO_INCREMENTAL: 0
   CARGO_PROFILE_DEV_DEBUG: 0
-  MUSL_IMAGE: ghcr.io/joshuarli/musl-toolchain@sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd
 
 defaults:
   run:
@@ -26,7 +25,7 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
@@ -53,50 +52,42 @@ jobs:
         include:
           - runner: xcode-27
             target: aarch64-apple-darwin
-            docker_platform: ''
           - runner: ubuntu-26.04
             target: x86_64-unknown-linux-musl
-            docker_platform: linux/amd64
           - runner: ubuntu-26.04-arm
             target: aarch64-unknown-linux-musl
-            docker_platform: linux/arm64
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
-        if: matrix.docker_platform == ''
+        if: runner.os == 'macOS'
         with:
           toolchain: stable
 
       - name: Install Rust target
-        if: matrix.docker_platform == ''
+        if: runner.os == 'macOS'
         run: rustup target add "${{ matrix.target }}"
       - name: Build macOS release
-        if: matrix.docker_platform == ''
+        if: runner.os == 'macOS'
         run: cargo build --locked --profile dist --bin fd --target "${{ matrix.target }}"
-      - name: Build and verify Linux release
-        if: matrix.docker_platform != ''
-        run: |
-          docker run --rm --init \
-            --platform "${{ matrix.docker_platform }}" \
-            --env MUSL_TARGET=${{ matrix.target }} \
-            --env MUSL_BUILD_MODE=release-static \
-            --env FD_GIT_SHA_OVERRIDE=${{ github.sha }} \
-            -v "$GITHUB_WORKSPACE:/work" \
-            -w /work \
-            "$MUSL_IMAGE" \
-            sh -ec '
-              musl-cargo build --locked --no-default-features --profile dist --bin fd \
-                -Z build-std=std \
-                -Z build-std-features= \
-                --target ${{ matrix.target }}
-              verify-static-elf target/${{ matrix.target }}/dist/fd
-            '
+      - uses: laputa-systems/buildlib/setup@v0.17.0
+        if: runner.os == 'Linux'
+        with:
+          tools: mold
+          lock: .github/tools.lock.json
+      - name: Build and test the Linux release
+        if: runner.os == 'Linux'
+        env:
+          TARGET: ${{ matrix.target }}
+          FD_GIT_SHA_OVERRIDE: ${{ github.sha }}
+        run: make release TARGET="$TARGET"
 
       - name: Package binary
         run: cp "target/${{ matrix.target }}/dist/fd" "fd-${{ matrix.target }}"
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: fd-${{ matrix.target }}
           path: fd-${{ matrix.target }}
@@ -110,7 +101,7 @@ jobs:
       actions: read
       contents: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@v8.0.2
         with:
           pattern: fd-*
           path: dist
